@@ -1,6 +1,338 @@
 <!DOCTYPE html>
-<html lang="zh-CN"><head><meta charset="utf-8">
-<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<title>Decadriver</title>
-<style>body{background:#000;color:#fff;font-family:-apple-system,sans-serif;display:flex;align-items:center;justify-content:center;height:100vh;margin:0}h1{font-size:20px;color:#888}</style>
-</head><body><h1>DECADRIVER · 施工中</h1></body></html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover, user-scalable=no">
+<title>Decadriver · 白帝</title>
+<style>
+  * { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
+  html, body { height: 100%; }
+  body {
+    margin: 0; background: #0a0a0c; color: #f5f5f7;
+    font-family: -apple-system, BlinkMacSystemFont, "SF Pro Text", "PingFang SC", sans-serif;
+    display: flex; flex-direction: column; align-items: center;
+    padding: calc(env(safe-area-inset-top, 0px) + 14px) 20px calc(env(safe-area-inset-bottom, 0px) + 18px);
+    overflow: hidden; user-select: none; -webkit-user-select: none;
+  }
+
+  /* ---------- header ---------- */
+  header { text-align: center; margin-bottom: 10px; }
+  header h1 {
+    margin: 0; font-size: 17px; font-weight: 700; letter-spacing: .35em; text-indent: .35em;
+    background: linear-gradient(90deg, #fff, #ff5fa2 55%, #d63384);
+    -webkit-background-clip: text; background-clip: text; -webkit-text-fill-color: transparent;
+  }
+  header p { margin: 5px 0 0; font-size: 11px; letter-spacing: .22em; color: #8e8e93; }
+
+  /* ---------- World Finder light ---------- */
+  .finder { display: flex; align-items: center; gap: 8px; margin: 2px 0 12px; }
+  .finder .led {
+    width: 12px; height: 12px; border-radius: 50%;
+    background: #3a3a3c; border: 1px solid #555;
+    transition: background .25s, box-shadow .25s;
+  }
+  .finder .led.on {
+    background: #ff2d55; border-color: #ff2d55;
+    box-shadow: 0 0 12px 3px rgba(255, 45, 85, .75), 0 0 30px 8px rgba(255, 45, 85, .25);
+  }
+  .finder span { font-size: 11px; letter-spacing: .3em; color: #8e8e93; }
+  .finder span.on { color: #ff375f; }
+
+  /* ---------- buckle ---------- */
+  .buckle-wrap { width: 100%; max-width: 380px; }
+  .buckle {
+    position: relative; height: 148px; border-radius: 26px;
+    background: linear-gradient(180deg, #fafafa 0%, #ececee 55%, #d9d9de 100%);
+    border: 1px solid #c7c7cc;
+    box-shadow: 0 10px 28px rgba(0,0,0,.55), inset 0 1px 0 #fff, inset 0 -2px 6px rgba(0,0,0,.12);
+    display: flex; align-items: center; justify-content: center;
+    transition: box-shadow .3s;
+  }
+  .buckle.lit { box-shadow: 0 10px 28px rgba(0,0,0,.55), 0 0 34px rgba(255, 47, 85, .35), inset 0 1px 0 #fff; }
+  /* magenta side rails */
+  .buckle::before, .buckle::after {
+    content: ""; position: absolute; top: 14px; bottom: 14px; width: 10px; border-radius: 6px;
+    background: linear-gradient(180deg, #ff5fa2, #d63384);
+    box-shadow: inset 0 1px 0 rgba(255,255,255,.5);
+  }
+  .buckle::before { left: 12px; }
+  .buckle::after { right: 12px; }
+  /* center slot */
+  .slot {
+    width: 62%; height: 64px; border-radius: 12px;
+    background: linear-gradient(180deg, #161618, #232326);
+    border: 1px solid #3a3a3c;
+    box-shadow: inset 0 3px 10px rgba(0,0,0,.85), inset 0 -1px 0 rgba(255,255,255,.06);
+    display: flex; align-items: center; justify-content: center; overflow: hidden;
+    position: relative;
+  }
+  .slot .slot-hint { font-size: 11px; letter-spacing: .28em; color: #636366; }
+  .slot .slot-card {
+    position: absolute; inset: 6px; border-radius: 8px;
+    display: flex; align-items: center; justify-content: center; gap: 8px;
+    background: linear-gradient(180deg, #2b2b2e, #1c1c1f);
+    border: 1px solid #ff5fa2;
+    transform: translateY(130%); transition: transform .45s cubic-bezier(.2,.9,.25,1.05);
+  }
+  .slot .slot-card.in { transform: translateY(0); }
+  .slot .slot-card img { width: 30px; height: 30px; object-fit: contain; }
+  .slot .slot-card b { font-size: 15px; letter-spacing: .14em; color: #fff; }
+  .slot .slot-card small { font-size: 10px; letter-spacing: .18em; color: #ff8fb8; }
+
+  /* side handles */
+  .handle {
+    position: absolute; top: 50%; width: 34px; height: 62px; margin-top: -31px;
+    border-radius: 10px; cursor: pointer; z-index: 2;
+    background: linear-gradient(180deg, #ff5fa2, #c2185b);
+    border: 1px solid #a3124a;
+    box-shadow: 0 4px 10px rgba(0,0,0,.4), inset 0 1px 0 rgba(255,255,255,.45);
+    display: flex; align-items: center; justify-content: center;
+    transition: transform .35s cubic-bezier(.2,.9,.25,1.1);
+  }
+  .handle::after { content: ""; width: 4px; height: 34px; border-radius: 2px; background: rgba(255,255,255,.55); }
+  .handle.left { left: -6px; }
+  .handle.right { right: -6px; }
+  .handle.open.left { transform: translateX(-22px) rotate(-6deg); }
+  .handle.open.right { transform: translateX(22px) rotate(6deg); }
+  .handle-label { position: absolute; bottom: -18px; left: 50%; transform: translateX(-50%); font-size: 9px; letter-spacing: .2em; color: #8e8e93; white-space: nowrap; }
+
+  /* action button under buckle */
+  .action-row { display: flex; gap: 10px; margin-top: 16px; }
+  .btn {
+    flex: 1; height: 46px; border-radius: 14px; border: 0; cursor: pointer;
+    font-size: 15px; font-weight: 600; letter-spacing: .1em;
+    display: flex; align-items: center; justify-content: center; gap: 6px;
+  }
+  .btn.primary {
+    background: linear-gradient(180deg, #ff5fa2, #d63384); color: #fff;
+    box-shadow: 0 6px 16px rgba(214, 51, 132, .4);
+  }
+  .btn.primary:active { transform: scale(.97); }
+  .btn.primary:disabled { opacity: .45; box-shadow: none; }
+  .btn.ghost { background: #1c1c1f; color: #f5f5f7; border: 1px solid #3a3a3c; }
+  .btn.ghost:active { transform: scale(.97); }
+
+  /* ---------- status line ---------- */
+  .status { margin-top: 14px; font-size: 12px; letter-spacing: .12em; color: #aeaeb2; min-height: 16px; text-align: center; }
+  .status b { color: #ff8fb8; font-weight: 600; }
+
+  /* ---------- card deck ---------- */
+  .deck-label { width: 100%; max-width: 380px; margin: 16px 0 8px; font-size: 11px; letter-spacing: .28em; color: #8e8e93; }
+  .deck {
+    width: 100%; max-width: 380px; flex: 1; min-height: 0; overflow-y: auto;
+    display: grid; grid-template-columns: repeat(5, 1fr); gap: 10px; align-content: start;
+    padding-bottom: 4px;
+  }
+  .deck::-webkit-scrollbar { display: none; }
+  .card {
+    aspect-ratio: 3 / 4; border-radius: 14px; cursor: pointer;
+    background: linear-gradient(180deg, #232326, #17171a);
+    border: 1px solid #333336;
+    display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 6px;
+    padding: 8px 4px; transition: transform .15s, border-color .15s, box-shadow .15s;
+  }
+  .card:active { transform: scale(.94); }
+  .card img { width: 34px; height: 34px; object-fit: contain; filter: drop-shadow(0 2px 4px rgba(0,0,0,.5)); }
+  .card span { font-size: 10px; letter-spacing: .08em; color: #d1d1d6; text-align: center; line-height: 1.3; }
+  .card.sel {
+    border-color: #ff5fa2; background: linear-gradient(180deg, #2e1a24, #1c1218);
+    box-shadow: 0 0 0 1px #ff5fa2, 0 4px 14px rgba(255, 95, 162, .3);
+  }
+  .card.sel span { color: #ff8fb8; }
+
+  /* ---------- footer ---------- */
+  footer { margin-top: 12px; display: flex; gap: 18px; align-items: center; }
+  footer button {
+    background: none; border: 0; color: #8e8e93; font-size: 12px; letter-spacing: .14em;
+    cursor: pointer; padding: 6px 2px;
+  }
+  footer button.on { color: #ff8fb8; }
+  footer .dot { width: 3px; height: 3px; border-radius: 50%; background: #48484a; }
+</style>
+</head>
+<body>
+  <header>
+    <h1>DECADRIVER</h1>
+    <p>白帝 · WHITE DRIVER</p>
+  </header>
+
+  <div class="finder">
+    <div class="led" id="led"></div>
+    <span id="finderLabel">WORLD FINDER</span>
+  </div>
+
+  <div class="buckle-wrap">
+    <div class="buckle" id="buckle">
+      <div class="handle left" id="handleL"><span class="handle-label">拉开</span></div>
+      <div class="slot" id="slot">
+        <span class="slot-hint" id="slotHint">插入骑士卡</span>
+        <div class="slot-card" id="slotCard">
+          <img id="slotIcon" alt="">
+          <div><b id="slotName"></b><br><small id="slotEn"></small></div>
+        </div>
+      </div>
+      <div class="handle right" id="handleR"><span class="handle-label">拉开</span></div>
+    </div>
+    <div class="action-row">
+      <button class="btn primary" id="insertBtn" disabled>插入卡片</button>
+      <button class="btn ghost" id="ejectBtn" disabled>取出</button>
+    </div>
+  </div>
+
+  <div class="status" id="status">选一张骑士卡，插进驱动器</div>
+
+  <div class="deck-label">骑士卡 · RIDER CARDS</div>
+  <div class="deck" id="deck"></div>
+
+  <footer>
+    <button id="soundBtn" class="on">音效 开</button>
+    <span class="dot"></span>
+    <button id="bgmBtn">BGM 关</button>
+    <span class="dot"></span>
+    <button id="resetBtn">重置</button>
+  </footer>
+
+<script>
+"use strict";
+// ---- data: 9 Heisei riders + Decade. Icon files live in assets/icons/.
+// Sound placeholders are the FKT name voices (assets/sounds/<id>.mp3).
+// When the real xxxiranook "Kamen Ride: <name>!" clips arrive they replace
+// the <id>.mp3 files one-for-one (same filenames), no code change needed.
+const RIDERS = [
+  { id: "kuuga",  name: "空我",   en: "KUUGA",   icon: "assets/icons/kuuga.png" },
+  { id: "agito",  name: "Agito",  en: "AGITO",   icon: "assets/icons/agito.png" },
+  { id: "ryuki",  name: "龙骑",   en: "RYUKI",   icon: "assets/icons/ryuki.png" },
+  { id: "faiz",   name: "Faiz",   en: "FAIZ",    icon: "assets/icons/faiz.png" },
+  { id: "blade",  name: "剑",     en: "BLADE",   icon: "assets/icons/blade.png" },
+  { id: "hibiki", name: "响鬼",   en: "HIBIKI",  icon: "assets/icons/hibiki.png" },
+  { id: "kabuto", name: "甲斗",   en: "KABUTO",  icon: "assets/icons/kabuto.png" },
+  { id: "den-o",  name: "电王",   en: "DEN-O",   icon: "assets/icons/den-o.png" },
+  { id: "kiva",   name: "Kiva",   en: "KIVA",    icon: "assets/icons/kiva.png" },
+  { id: "decade", name: "帝骑",   en: "DECADE",  icon: "assets/icons/decade.png" },
+];
+
+let soundOn = true, bgmOn = false, selected = null, inserted = null, busy = false;
+let bgmAudio = null;
+
+const $ = (id) => document.getElementById(id);
+const deck = $("deck"), statusEl = $("status"), led = $("led"), finderLabel = $("finderLabel");
+const buckle = $("buckle"), slotCard = $("slotCard"), slotHint = $("slotHint");
+const insertBtn = $("insertBtn"), ejectBtn = $("ejectBtn");
+
+// ---- build the deck ----
+RIDERS.forEach((r) => {
+  const d = document.createElement("div");
+  d.className = "card"; d.dataset.id = r.id;
+  d.innerHTML = `<img src="${r.icon}" alt="${r.name}"><span>${r.name}<br>${r.en}</span>`;
+  d.addEventListener("click", () => selectCard(r, d));
+  deck.appendChild(d);
+});
+
+function play(file) {
+  if (!soundOn) return;
+  try { const a = new Audio("assets/sounds/" + file); a.play().catch(() => {}); } catch (e) {}
+}
+function setStatus(html) { statusEl.innerHTML = html; }
+
+function selectCard(r, el) {
+  if (busy || inserted) return;
+  selected = r;
+  document.querySelectorAll(".card").forEach((c) => c.classList.remove("sel"));
+  el.classList.add("sel");
+  insertBtn.disabled = false;
+  setStatus(`已选 <b>${r.name}</b> · 点「插入卡片」或拉开两侧手柄`);
+  play("effect_touch.mp3");
+}
+
+function setFinder(on) {
+  led.classList.toggle("on", on);
+  finderLabel.classList.toggle("on", on);
+  finderLabel.textContent = on ? "KAMEN RIDE" : "WORLD FINDER";
+}
+
+function openHandles() {
+  $("handleL").classList.add("open");
+  $("handleR").classList.add("open");
+}
+function closeHandles() {
+  $("handleL").classList.remove("open");
+  $("handleR").classList.remove("open");
+}
+
+function insertCard() {
+  if (!selected || busy || inserted) return;
+  busy = true; insertBtn.disabled = true;
+  play("effect_cardin.mp3");
+  openHandles();
+  setStatus("驱动器打开 · 卡片滑入…");
+  setTimeout(() => {
+    $("slotIcon").src = selected.icon;
+    $("slotName").textContent = selected.name;
+    $("slotEn").textContent = "KAMEN RIDE · " + selected.en;
+    slotHint.style.display = "none";
+    slotCard.classList.add("in");
+    closeHandles();
+    setTimeout(() => {
+      inserted = selected;
+      busy = false;
+      ejectBtn.disabled = false;
+      buckle.classList.add("lit");
+      setFinder(true);
+      // The real clip is "Kamen Ride: <name>!" — placeholder is the FKT name voice.
+      play(selected.id + ".mp3");
+      setStatus(`<b>Kamen Ride: ${selected.name}！</b>`);
+    }, 480);
+  }, 500);
+}
+
+function ejectCard() {
+  if (!inserted || busy) return;
+  busy = true; ejectBtn.disabled = true;
+  play("effect_touch.mp3");
+  openHandles();
+  slotCard.classList.remove("in");
+  setStatus("卡片取出");
+  setTimeout(() => {
+    slotHint.style.display = "";
+    closeHandles();
+    buckle.classList.remove("lit");
+    setFinder(false);
+    inserted = null; selected = null; busy = false;
+    document.querySelectorAll(".card").forEach((c) => c.classList.remove("sel"));
+    insertBtn.disabled = true;
+    setStatus("选一张骑士卡，插进驱动器");
+  }, 520);
+}
+
+insertBtn.addEventListener("click", insertCard);
+ejectBtn.addEventListener("click", ejectCard);
+$("handleL").addEventListener("click", () => { if (selected && !inserted) insertCard(); });
+$("handleR").addEventListener("click", () => { if (selected && !inserted) insertCard(); });
+
+$("soundBtn").addEventListener("click", (e) => {
+  soundOn = !soundOn;
+  e.target.textContent = soundOn ? "音效 开" : "音效 关";
+  e.target.classList.toggle("on", soundOn);
+});
+$("bgmBtn").addEventListener("click", (e) => {
+  bgmOn = !bgmOn;
+  e.target.textContent = bgmOn ? "BGM 开" : "BGM 关";
+  e.target.classList.toggle("on", bgmOn);
+  if (bgmOn) {
+    bgmAudio = new Audio("assets/sounds/decade_bgm.mp3");
+    bgmAudio.loop = true; bgmAudio.volume = 0.5;
+    bgmAudio.play().catch(() => {});
+  } else if (bgmAudio) { bgmAudio.pause(); bgmAudio = null; }
+});
+$("resetBtn").addEventListener("click", () => {
+  if (busy) return;
+  if (inserted) { ejectCard(); return; }
+  selected = null;
+  document.querySelectorAll(".card").forEach((c) => c.classList.remove("sel"));
+  insertBtn.disabled = true;
+  setStatus("选一张骑士卡，插进驱动器");
+  play("reset.mp3");
+});
+</script>
+</body>
+</html>
