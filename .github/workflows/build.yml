@@ -1,0 +1,39 @@
+name: build Decadriver IPA
+
+on:
+  push:
+    branches: [main]
+  workflow_dispatch:
+
+jobs:
+  build:
+    runs-on: macos-26
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Select Xcode
+        run: sudo xcode-select -s /Applications/Xcode.app/Contents/Developer && xcodebuild -version
+
+      - name: Build unsigned app
+        run: |
+          xcodebuild -project Decadriver.xcodeproj -scheme Decadriver -configuration Release \
+            -sdk iphoneos -derivedDataPath build \
+            CODE_SIGNING_ALLOWED=NO CODE_SIGN_IDENTITY="" CODE_SIGNING_REQUIRED=NO
+          ls -la build/Build/Products/Release-iphoneos/Decadriver.app
+          ls -la build/Build/Products/Release-iphoneos/Decadriver.app/decadriver.html
+
+      - name: Package IPA
+        run: |
+          rm -rf Payload Decadriver_1.0.0_iphoneos-arm64.ipa
+          mkdir -p Payload
+          cp -r build/Build/Products/Release-iphoneos/Decadriver.app Payload/
+          zip -qr Decadriver_1.0.0_iphoneos-arm64.ipa Payload
+          ls -la Decadriver_1.0.0_iphoneos-arm64.ipa
+          unzip -l Decadriver_1.0.0_iphoneos-arm64.ipa | head -20
+
+      - name: Upload IPA
+        uses: actions/upload-artifact@v4
+        with:
+          name: Decadriver_1.0.0_iphoneos-arm64
+          path: Decadriver_1.0.0_iphoneos-arm64.ipa
+          if-no-files-found: error
